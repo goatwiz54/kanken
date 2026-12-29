@@ -83,6 +83,7 @@ h1,h2,p{margin:0;font-weight:400}
 .bigc{font-size:96px;line-height:1.15;text-align:center}.cs{font-size:22px;line-height:1.7;text-align:center;margin:4px 0 18px}.mbox>.btn.go{width:100%}.mbox>.btn.go+.yn{margin-top:14px}
 #un{background:#F6C21C;border-color:#D9A400}#un:active{background:#E5B20F}#cl{background:#23804A;border-color:#23804A;color:#fff}#cl:active{background:#1B693C}
 .two+.two{position:relative}.two+.two::after{content:"";position:absolute;top:0;bottom:0;right:calc(var(--g)/-2 - 1px);border-right:2px dashed var(--line)}
+.askw{flex:none}.has2{height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding-bottom:8px}.has2 .ask{height:auto}#al{min-height:50px;padding:2px 34px;font-size:22px}
 /* りれき */
 .wrap{max-width:900px;margin:0 auto}.wrap h3{font-weight:400;font-size:24px;margin:26px 0 8px}
 .tb{width:100%;border-collapse:collapse;background:#fff;font-size:19px}.tb th,.tb td{border:2px solid var(--line);padding:10px 12px;text-align:left;font-weight:400;vertical-align:top;line-height:1.5}.tb th{color:var(--sub);font-size:17px}
@@ -361,18 +362,19 @@ function show(){
   const sc=R.sc[R.i],two=sc.length>1;
   S.rec=[...sc.flatMap(q=>[...q.k].filter(c=>SW[c])),...(S.rec||[])].slice(0,20);save();
   const sent=(q,j)=>`<div class="sent">${two?num(j):''}${q.t=='o'?`<span class="cir">${q.k[0]}</span>`:q.t=='a'?`${q.q}<span class="ar">⇔</span>`:''}${q.a}${q.t=='r'?`<span class="t">${q.k}</span>`:q.t=='o'?`<span class="t kt">${q.r}</span>`:`<ruby><span class="bx">${'<i></i>'.repeat(q.k.length)}</span><rt>${q.r}</rt></ruby>`}${q.b}</div>`;
-  app.innerHTML=`<main class="q">${barHTML('','やめる')}<div class="ask" aria-live="polite">${sc[0].t=='r'?(two?'あかいせんのかんじのよみを、2つともかこう':'あかいせんのかんじのよみを、ひらがなでかこう'):sc[0].t=='a'?'はんたいのことばになるように、□にかんじをかこう':sc[0].t=='o'?'あかいせんのことばを、○のかんじとおくりがなでかこう':sc[0].bu?`「${sc[0].bu[0]}」${sc[0].bu[1]}の、なかまのかんじを、2つともかこう`:'□にはいるかんじを、かこう'}</div>
+  app.innerHTML=`<main class="q">${barHTML('','やめる')}<div class="askw ${two?'has2':''}"><div class="ask" aria-live="polite">${sc[0].t=='r'?(two?'あかいせんのかんじのよみを、2つともかこう':'あかいせんのかんじのよみを、ひらがなでかこう'):sc[0].t=='a'?'はんたいのことばになるように、□にかんじをかこう':sc[0].t=='o'?'あかいせんのことばを、○のかんじとおくりがなでかこう':sc[0].bu?`「${sc[0].bu[0]}」${sc[0].bu[1]}の、なかまのかんじを、2つともかこう`:'□にはいるかんじを、かこう'}</div>${two?'<button class="btn go" id="al">ぜんぶできた</button>':''}</div>
 <div class="row3"><div class="lside"><button class="btn" id="no">わから<br>ない</button></div>
 <div class="page">${sc.map((q,j)=>`<div class="qa ${two?'two':''}">${sent(q,j)}<div class="col"><button class="btn go" data-ok="${j}">できた</button><div class="boxes" data-j="${j}">${cellHTML.repeat('ro'.includes(q.t)?4:q.k.length)}</div></div></div>`).join('')}</div>
 <div class="rside"></div></div><div class="prog"></div></main>`;
   const cells=[...app.querySelectorAll('.cell')],own=cells.map(c=>+c.parentNode.dataset.j);
   const st={sc,cells,own,ink:cells.map(()=>[]),hist:[],lock:false,done:false,off:cells.map(()=>false),qd:sc.map(()=>false)};R.st=st;R.res[R.i]=new Array(sc.length);
-  st.tool=()=>sc.forEach((_,j)=>{$(`[data-ok="${j}"]`).disabled=st.done||st.qd[j]||!inkOf(st,j).length});
+  st.tool=()=>{sc.forEach((_,j)=>{$(`[data-ok="${j}"]`).disabled=st.done||st.qd[j]||!inkOf(st,j).length});const al=$('#al');if(al)al.disabled=sc.some((_,j)=>!st.qd[j]&&!inkOf(st,j).length)};
   cells.forEach((c,i)=>pad(c.querySelector('canvas'),i,st));
   $('#bk').onclick=()=>sure('ほんとうに、おわりますか？',R.m=='s'&&S.st.pend&&!S.st.open?'クリアのかずが、0にもどるよ':R.m=='h'?'つづきからは、できないよ':'',level);
   const born=Date.now();if(R.m=='h'&&R.end)clock();$('#un').onclick=()=>undo(st);$('#cl').onclick=()=>clear(st);
   $('#no').onclick=()=>{if(st.done)return next(st);if(Date.now()-lastInk>350&&Date.now()-born>500)judge(st,sc.map((_,j)=>j).filter(j=>!st.qd[j]))}; // 書いている手が ふれたときは うごかさない
   app.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const j=+b.dataset.ok;if(!st.qd[j]&&inkOf(st,j).length)judge(st,[j])});
+  if(two)$('#al').onclick=()=>{const js=sc.map((_,j)=>j).filter(j=>!st.qd[j]);if(js.every(j=>inkOf(st,j).length))judge(st,js)}; // 2問とも書いてから、まとめて答え合わせ
   prog();fit();tools(st)}
 function fit(){const st=R&&R.st||O&&O.st,p=$('.page');if(!st||!p)return;const H=p.clientHeight-4-(app.querySelector('.col .btn').offsetHeight+24),W=p.clientWidth;
   if(!st.sc){const s=Math.floor(Math.min(H,W,340));$('.col').style.width=st.cells[0].style.width=st.cells[0].style.height=s+'px';return draw(st,0)}
@@ -387,7 +389,7 @@ function gradeQ(st,j){const q=st.sc[j],f=inkOf(st,j);let b=null,n=0;st.own.forEa
   const{a,cs,ok}=b;R.res[R.i][j]={a,ok,auto:ok,blank:!f.length,cs,ink:f,by:q.t!='w'?[ok]:cs.map(x=>x.ok)}}
 function judge(st,js){if(st.done||!js.length)return;js.forEach(j=>gradeQ(st,j));commit();prog();const all=st.qd.every(x=>x);
   if(R.m=='h'){if(all){st.done=st.lock=true;return next(st)}js.forEach(j=>st.own.forEach((o,i)=>o==j&&draw(st,i)));$('.ask').textContent='もう1つも、かこう';return tools(st)} // 本番テストは とちゅうで ○×を ださない
-  if(all){st.done=st.lock=true;const nx=$('#no');nx.className='btn go';nx.disabled=true;nx.textContent=R.i==R.sc.length-1?'おわり':'つぎへ';setTimeout(()=>{if(nx.isConnected)nx.disabled=false},600)}
+  if(all){st.done=st.lock=true;if($('#al'))$('#al').remove();const nx=$('#no');nx.className='btn go';nx.disabled=true;nx.textContent=R.i==R.sc.length-1?'おわり':'つぎへ';setTimeout(()=>{if(nx.isConnected)nx.disabled=false},600)}
   result(st)}
 function model(c){const el=document.createElement('button');el.setAttribute('aria-label',c+'のかきじゅんをみる');
   el.innerHTML=`<svg viewBox="0 0 109 109">${guide}${glyph(c,'stroke="#22303F" stroke-width="5"')}</svg>`;
